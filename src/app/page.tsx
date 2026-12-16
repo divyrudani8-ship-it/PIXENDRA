@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { dbQuery } from "@/lib/db";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export const dynamic = "force-dynamic";
 
@@ -57,11 +58,8 @@ export default async function LandingPage() {
       {/* Navbar */}
       <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/90 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-950/90">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-blue-600">
-              <Camera className="h-4 w-4" />
-            </span>
-            <span className="text-lg font-extrabold tracking-tight">PIXSENDRA</span>
+          <Link href="/" className="flex items-center">
+            <BrandLogo variant="horizontal" size="md" />
           </Link>
           <div className="flex items-center gap-3">
             <Link
@@ -242,6 +240,15 @@ export default async function LandingPage() {
           </div>
         </div>
       </section>
+
+      <footer className="border-t border-slate-100 py-10 dark:border-zinc-900">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-8">
+          <BrandLogo variant="horizontal" size="sm" subtitle="AI-Powered Event Photography" />
+          <p className="text-xs text-slate-500 dark:text-zinc-500">
+            © {new Date().getFullYear()} PIXSENDRA. Private biometric event galleries.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

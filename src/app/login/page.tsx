@@ -3,8 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -74,11 +75,8 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 dark:bg-zinc-950">
       <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
-        <Link href="/" className="mb-6 flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-blue-600">
-            <Camera className="h-4 w-4" />
-          </span>
-          <span className="text-lg font-extrabold tracking-tight">PIXSENDRA</span>
+        <Link href="/" className="mb-6 inline-flex items-center">
+          <BrandLogo variant="full" size="md" />
         </Link>
 
         <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>

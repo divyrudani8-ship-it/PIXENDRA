@@ -24,7 +24,6 @@ import {
   Palette,
   ScanFace,
   Settings,
-  Shield,
   Sparkles,
   Sun,
   Upload,
@@ -34,6 +33,7 @@ import {
   X,
 } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
+import { BrandLogo } from "./BrandLogo";
 
 export type NavMode = "customer" | "photographer" | "admin";
 
@@ -156,11 +156,8 @@ export function AppShell({
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <Link href={mode === "customer" ? "/home" : "/"} className="flex items-center gap-2 font-bold tracking-tight">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-blue-600">
-              <Camera className="h-4 w-4" />
-            </span>
-            <span className="text-base">PIXSENDRA</span>
+          <Link href={mode === "customer" ? "/home" : "/"} className="flex items-center">
+            <BrandLogo variant="horizontal" size="sm" />
           </Link>
         </div>
         <div className="flex items-center gap-1.5">
@@ -200,16 +197,8 @@ export function AppShell({
           }`}
         >
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-zinc-800">
-            <Link href={mode === "customer" ? "/home" : "/"} className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm dark:bg-blue-600">
-                {mode === "admin" ? <Shield className="h-4 w-4" /> : <Camera className="h-4 w-4" />}
-              </div>
-              <div>
-                <div className="text-sm font-bold tracking-tight">PIXSENDRA</div>
-                <div className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
-                  {badgeLabel}
-                </div>
-              </div>
+            <Link href={mode === "customer" ? "/home" : "/"} className="flex items-center">
+              <BrandLogo variant="horizontal" size="md" subtitle={badgeLabel} />
             </Link>
             <button
               onClick={toggleTheme}

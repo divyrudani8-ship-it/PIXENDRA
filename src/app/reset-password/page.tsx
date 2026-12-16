@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { KeyRound } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function ResetPasswordPage() {
   const [step, setStep] = useState<"request" | "confirm">("request");
@@ -53,6 +54,9 @@ export default function ResetPasswordPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 dark:bg-zinc-950">
       <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+        <Link href="/" className="mb-5 inline-flex items-center">
+          <BrandLogo variant="horizontal" size="sm" />
+        </Link>
         <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950">
           <KeyRound className="h-5 w-5" />
         </div>

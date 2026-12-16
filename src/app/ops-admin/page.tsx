@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, Shield } from "lucide-react";
+import { Lock } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function PrivateAdminPortalLoginPage() {
   const router = useRouter();
@@ -42,14 +43,14 @@ export default function PrivateAdminPortalLoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-950 px-4 py-12 text-zinc-100">
       <div className="w-full max-w-md rounded-3xl border border-zinc-800 bg-zinc-900 p-8 shadow-2xl">
-        <div className="mb-6 flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
-            <Shield className="h-5 w-5" />
-          </span>
-          <div>
-            <div className="text-sm font-bold tracking-tight">PIXSENDRA OPS</div>
-            <div className="text-xs text-zinc-400">Private Super Admin Portal</div>
-          </div>
+        <div className="mb-6">
+          <BrandLogo
+            variant="horizontal"
+            size="md"
+            label="PIXSENDRA OPS"
+            subtitle="Private Super Admin Portal"
+            forceDark
+          />
         </div>
 
         <h1 className="text-xl font-bold tracking-tight">Administrator Sign In</h1>
