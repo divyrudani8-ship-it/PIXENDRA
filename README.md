@@ -69,8 +69,8 @@ Visit `http://localhost:3000`.
 
 ---
 
-## Testing
-See [docs/TESTING.md](docs/TESTING.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+## Documentation & Testing
+See the complete project manual in [DOCUMENTATION.md](DOCUMENTATION.md), plus [docs/TESTING.md](docs/TESTING.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 ```bash
 npm run typecheck
 npm run lint
