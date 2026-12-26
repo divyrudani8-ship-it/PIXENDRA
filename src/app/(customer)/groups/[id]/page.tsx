@@ -2,8 +2,9 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { Ban, Check, EyeOff, Shield, Star, Upload, X } from "lucide-react";
+import { Ban, Check, EyeOff, Share2, Shield, Star, Upload, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { CustomerShareUploadModal } from "@/components/CustomerShareUploadModal";
 import { PhotoGalleryGrid, type GalleryPhotoItem } from "@/components/PhotoGalleryGrid";
 
 export default function GroupDetailPage() {
@@ -34,7 +35,7 @@ export default function GroupDetailPage() {
     joinUrl: string;
     qrDataUrl: string;
   } | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
   const loadGroup = useCallback(async () => {
@@ -48,18 +49,23 @@ export default function GroupDetailPage() {
     void loadGroup();
   }, [loadGroup]);
 
-  const handleUploadToGroup = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
-    setUploading(true);
-    try {
-      const form = new FormData();
-      form.append("groupId", params.id);
-      Array.from(files).forEach((f) => form.append("files", f));
-      await fetch("/api/photos/upload", { method: "POST", body: form });
-      await loadGroup();
-    } finally {
-      setUploading(false);
+  const handleShareGroup = async () => {
+    if (!data) return;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${data.group.name} on PIXSENDRA`,
+          text: `Join "${data.group.name}" to view and share photos on PIXSENDRA`,
+          url: data.joinUrl,
+        });
+        return;
+      } catch {
+        // Fallback to clipboard copy
+      }
     }
+    await navigator.clipboard.writeText(data.joinUrl);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
   };
 
   const manageMember = async (payload: Record<string, unknown>) => {
@@ -111,11 +117,24 @@ export default function GroupDetailPage() {
       title={data.group.name}
       subtitle={data.group.description || `${data.group.group_type} group • Invite code: ${data.group.invite_code}`}
       actions={
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-blue-600">
-          <Upload className="h-4 w-4" />
-          {uploading ? "Uploading..." : "Upload Photos"}
-          <input type="file" multiple accept="image/*" className="hidden" onChange={(e) => handleUploadToGroup(e.target.files)} />
-        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleShareGroup}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+          >
+            <Share2 className="h-4 w-4 text-blue-600" />
+            {copiedLink ? "Link Copied ✓" : "Share Group"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowUploadModal(true)}
+            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-blue-600"
+          >
+            <Upload className="h-4 w-4" />
+            Upload &amp; Share Photos
+          </button>
+        </div>
       }
     >
       <div className="space-y-8">
@@ -280,6 +299,13 @@ export default function GroupDetailPage() {
           </div>
         </div>
       </div>
+
+      <CustomerShareUploadModal
+        open={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+        defaultGroupId={params.id}
+        onSuccess={() => void loadGroup()}
+      />
     </AppShell>
   );
 }

@@ -66,7 +66,7 @@ export default function AdminDashboardPage() {
     >
       <div className="space-y-6">
         <div
-          className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-xs font-semibold ${
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-semibold ${
             data.aiHealth.online
               ? "border-emerald-200 bg-emerald-50 text-emerald-800"
               : "border-amber-200 bg-amber-50 text-amber-800"
@@ -75,19 +75,19 @@ export default function AdminDashboardPage() {
           <span>
             AI Facial Recognition Microservice: {data.aiHealth.online ? `Online (${data.aiHealth.model})` : `Offline (${data.aiHealth.error})`}
           </span>
-          <span>Reported Matches: {s.reported_matches_count} • Failed AI Jobs: {s.failed_jobs_count}</span>
+          <span className="tabular-nums">Reported Matches: {s.reported_matches_count} • Failed AI Jobs: {s.failed_jobs_count}</span>
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {cards.map((c) => {
             const Icon = c.icon;
             return (
-              <div key={c.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">
-                  <span>{c.label}</span>
-                  <Icon className="h-4 w-4 text-blue-600" />
+              <div key={c.label} className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-zinc-400">
+                  <span className="truncate">{c.label}</span>
+                  <Icon className="h-4 w-4 shrink-0 text-blue-600" />
                 </div>
-                <p className="mt-2 text-2xl font-bold">{c.value}</p>
+                <p className="mt-3 text-2xl font-bold tabular-nums">{c.value}</p>
               </div>
             );
           })}
@@ -95,16 +95,16 @@ export default function AdminDashboardPage() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
           <h2 className="mb-4 flex items-center gap-2 text-base font-bold">
-            <Activity className="h-4 w-4 text-blue-600" /> Recent Platform Audit Logs
+            <Activity className="h-4 w-4 shrink-0 text-blue-600" /> Recent Platform Audit Logs
           </h2>
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {data.recentAudit.map((a) => (
-              <div key={a.id} className="flex flex-wrap items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 text-xs dark:bg-zinc-800/60">
-                <div>
+              <div key={a.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-50 px-4 py-3 text-xs dark:bg-zinc-800/60">
+                <div className="min-w-0">
                   <span className="font-bold">{a.action}</span>
                   <span className="ml-2 text-slate-500">({a.resource_type}) • {a.actor_email || "system"}</span>
                 </div>
-                <span className="text-slate-400">{new Date(a.created_at).toLocaleString()}</span>
+                <span className="shrink-0 text-right tabular-nums text-slate-400">{new Date(a.created_at).toLocaleString()}</span>
               </div>
             ))}
           </div>

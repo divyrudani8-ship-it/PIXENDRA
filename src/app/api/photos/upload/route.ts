@@ -74,9 +74,10 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Resolve event ownership & watermark settings
+    // Resolve event or group ownership & permissions
     let watermarkText: string | null = null;
     let photographerId: string | null = session.photographerId ?? null;
+    let targetGroupName: string | null = null;
     if (eventId) {
       const ev = await dbQueryOne<{
         photographer_id: string;
@@ -102,6 +103,43 @@ export async function POST(req: NextRequest) {
       photographerId = ev.photographer_id;
       if (applyWatermark) {
         watermarkText = ev.wm_text || ev.studio_name || "PIXSENDRA";
+      }
+    } else if (groupId) {
+      const grp = await dbQueryOne<{
+        id: string;
+        name: string;
+        owner_id: string;
+        close_friends_only: boolean;
+      }>(
+        `SELECT id, name, owner_id, close_friends_only FROM public.groups WHERE id = $1`,
+        [groupId],
+        { role: "service_role" }
+      );
+      if (!grp) {
+        return NextResponse.json({ error: "Group not found" }, { status: 404 });
+      }
+      targetGroupName = grp.name;
+      const membership = await dbQueryOne<{
+        is_blocked: boolean;
+        is_close_friend: boolean;
+      }>(
+        `SELECT is_blocked, is_close_friend FROM public.group_members WHERE group_id = $1 AND user_id = $2`,
+        [groupId, session.userId],
+        { role: "service_role" }
+      );
+      if (membership?.is_blocked) {
+        return NextResponse.json({ error: "You are blocked from uploading to this group" }, { status: 403 });
+      }
+      const isAllowed =
+        session.role === "admin" ||
+        grp.owner_id === session.userId ||
+        Boolean(membership && (!grp.close_friends_only || membership.is_close_friend));
+      if (!isAllowed) {
+        return NextResponse.json({ error: "Group membership is required to upload photos here" }, { status: 403 });
+      }
+      // Customer/member uploads to shared circles should not consume a photographer studio quota
+      if (session.role !== "photographer") {
+        photographerId = null;
       }
     } else if (!photographerId && session.role === "photographer") {
       const ph = await dbQueryOne<{ id: string }>(
@@ -326,6 +364,8 @@ export async function POST(req: NextRequest) {
       if (target) target.aiJobId = jobId;
     }
 
+    const newUploadCount = txResult.filter((r) => !r.duplicate).length;
+
     if (txResult.length > 0) {
       await createNotification({
         userId: session.userId,
@@ -336,8 +376,29 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    // Notify other active members when photos are shared into a customer/friend group
+    if (groupId && newUploadCount > 0) {
+      const membersRes = await dbQueryOne<{ member_ids: string[] | null }>(
+        `SELECT ARRAY_AGG(user_id) AS member_ids
+         FROM public.group_members
+         WHERE group_id = $1 AND user_id != $2 AND is_blocked = FALSE`,
+        [groupId, session.userId],
+        { role: "service_role" }
+      );
+      for (const memberId of membersRes?.member_ids || []) {
+        await createNotification({
+          userId: memberId,
+          type: "new_album",
+          title: `New Photos Shared in ${targetGroupName || "Group"}`,
+          message: `${session.fullName} uploaded ${newUploadCount} photo(s) to ${targetGroupName || "your group"}.`,
+          linkUrl: `/groups/${groupId}`,
+          metadata: { groupId, uploadedBy: session.userId },
+        });
+      }
+    }
+
     return NextResponse.json({
-      uploadedCount: txResult.filter((r) => !r.duplicate).length,
+      uploadedCount: newUploadCount,
       duplicateCount: txResult.filter((r) => r.duplicate).length,
       items: txResult,
     });

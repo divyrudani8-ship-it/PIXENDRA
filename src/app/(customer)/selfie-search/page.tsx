@@ -56,6 +56,8 @@ interface StoredFaceScan {
 export default function SelfieSearchPage() {
   const [isOnboarding, setIsOnboarding] = useState(false);
   const [profiles, setProfiles] = useState<FaceProfile[]>([]);
+  const [profilesLoaded, setProfilesLoaded] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
   const [scanHistory, setScanHistory] = useState<StoredFaceScan[]>([]);
   const [aiOnline, setAiOnline] = useState<boolean | null>(null);
   const [profileName, setProfileName] = useState("My Primary Face");
@@ -88,6 +90,7 @@ export default function SelfieSearchPage() {
       const data = await profRes.json();
       setProfiles(data.profiles || []);
     }
+    setProfilesLoaded(true);
     if (scanRes.ok) {
       const sdata = await scanRes.json();
       setScanHistory(sdata.scans || []);
@@ -222,6 +225,7 @@ export default function SelfieSearchPage() {
       setFeedback(
         `Face scanned, analyzed, and saved! Confidence ${(data.confidence * 100).toFixed(1)}%. Matched ${data.matchesFound} event photo(s) in your gallery.`
       );
+      setShowScanner(false);
       await loadProfiles();
     } finally {
       setBusy(false);
@@ -261,12 +265,17 @@ export default function SelfieSearchPage() {
   };
 
   const stepActive = !scannedFile ? 1 : !analysis?.readyForMatching ? 2 : 3;
+  const hideOnboardingWorkspace = profilesLoaded && profiles.length > 0 && !showScanner;
 
   return (
     <AppShell
       mode="customer"
       title="Face Scan & AI Matching"
-      subtitle="Scan your face once — our AI finds and sorts every event photograph you appear in."
+      subtitle={
+        hideOnboardingWorkspace
+          ? "Your face profile is enrolled and actively matching event photos."
+          : "Scan your face once — our AI finds and sorts every event photograph you appear in."
+      }
       actions={
         <div className="flex items-center gap-2">
           <span
@@ -289,32 +298,6 @@ export default function SelfieSearchPage() {
       }
     >
       <div className="space-y-6">
-        {/* 3-Step Visual Progress Stepper */}
-        <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          {[
-            { n: 1, label: "1. Scan or Upload" },
-            { n: 2, label: "2. AI Face Analysis" },
-            { n: 3, label: "3. Save & Match Photos" },
-          ].map((st) => (
-            <div
-              key={st.n}
-              className={`rounded-xl px-3 py-2 text-center text-xs font-semibold transition ${
-                stepActive >= st.n
-                  ? "bg-slate-900 text-white dark:bg-blue-600"
-                  : "text-slate-400 dark:text-zinc-500"
-              }`}
-            >
-              {st.label}
-            </div>
-          ))}
-        </div>
-
-        {isOnboarding && profiles.length === 0 && (
-          <div className="rounded-2xl border border-blue-200 bg-blue-50/90 px-4 py-3 text-xs font-medium text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
-            <strong>Welcome to PIXSENDRA!</strong> Scan your face below to unlock personalized AI event matching.
-          </div>
-        )}
-
         {feedback && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
             <span>{feedback}</span>
@@ -328,6 +311,85 @@ export default function SelfieSearchPage() {
             {error}
           </div>
         )}
+
+        {hideOnboardingWorkspace ? (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="flex items-center gap-4">
+              {profiles[0]?.selfieUrl ? (
+                <img
+                  src={profiles[0].selfieUrl}
+                  alt={profiles[0].profile_name}
+                  className="h-14 w-14 rounded-2xl border object-cover"
+                />
+              ) : (
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40">
+                  <CheckCircle2 className="h-6 w-6" />
+                </div>
+              )}
+              <div>
+                <p className="flex items-center gap-1.5 text-sm font-bold">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Face Recognition Ready
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                  Active profile: {profiles[0]?.profile_name} ({profiles.length} saved)
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowScanner(true)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              >
+                Re-scan or Manage Face
+              </button>
+              <Link
+                href="/my-photos"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-blue-600"
+              >
+                View My Photos <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <>
+            {profilesLoaded && profiles.length > 0 && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowScanner(false)}
+                  className="text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white"
+                >
+                  Hide Scanner
+                </button>
+              </div>
+            )}
+
+            {/* 3-Step Visual Progress Stepper */}
+            <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              {[
+                { n: 1, label: "1. Scan or Upload" },
+                { n: 2, label: "2. AI Face Analysis" },
+                { n: 3, label: "3. Save & Match Photos" },
+              ].map((st) => (
+                <div
+                  key={st.n}
+                  className={`rounded-xl px-3 py-2 text-center text-xs font-semibold transition ${
+                    stepActive >= st.n
+                      ? "bg-slate-900 text-white dark:bg-blue-600"
+                      : "text-slate-400 dark:text-zinc-500"
+                  }`}
+                >
+                  {st.label}
+                </div>
+              ))}
+            </div>
+
+            {isOnboarding && profiles.length === 0 && (
+              <div className="rounded-2xl border border-blue-200 bg-blue-50/90 px-4 py-3 text-xs font-medium text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
+                <strong>Welcome to PIXSENDRA!</strong> Scan your face below to unlock personalized AI event matching.
+              </div>
+            )}
 
         {/* Primary 2-Column Workspace */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -635,6 +697,8 @@ export default function SelfieSearchPage() {
             </div>
           )}
         </section>
+          </>
+        )}
       </div>
     </AppShell>
   );

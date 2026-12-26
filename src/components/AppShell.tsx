@@ -20,6 +20,7 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Monitor,
   Moon,
   Palette,
   ScanFace,
@@ -101,8 +102,8 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const { themePreference, setThemePreference, toggleTheme } = useTheme();
+  const [navOpen, setNavOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [userName, setUserName] = useState<string>("");
   const [userRole, setUserRole] = useState<string>("");
@@ -136,6 +137,14 @@ export function AppShell({
       .catch(() => {});
   }, [pathname]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setNavOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     router.push(mode === "admin" ? "/ops-admin" : "/login");
@@ -146,66 +155,78 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-slate-50/70 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
-      {/* Mobile top bar */}
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95 lg:hidden">
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle Menu"
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-          <Link href={mode === "customer" ? "/home" : "/"} className="flex items-center">
-            <BrandLogo variant="horizontal" size="sm" />
-          </Link>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <button
-            onClick={toggleTheme}
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            aria-label="Toggle dark mode"
-          >
-            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
-          <Link
-            href="/notifications"
-            className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            aria-label="Notifications"
-          >
-            <Bell className="h-4 w-4" />
-            {unreadCount > 0 && (
-              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-blue-600" />
+      {/* Compact Top Bar (aligned with max-w-6xl content container) */}
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:px-8">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setNavOpen(!navOpen)}
+              aria-label="Toggle Menu"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            >
+              {navOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+            <Link href={mode === "customer" ? "/home" : "/"} className="flex items-center">
+              <BrandLogo variant="horizontal" size="sm" subtitle={badgeLabel} />
+            </Link>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={toggleTheme}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              aria-label={`Theme mode: ${themePreference} (click to switch)`}
+              title={`Theme: ${themePreference} (click to switch System / Light / Dark)`}
+            >
+              {themePreference === "system" ? (
+                <Monitor className="h-4 w-4" />
+              ) : themePreference === "dark" ? (
+                <Moon className="h-4 w-4" />
+              ) : (
+                <Sun className="h-4 w-4" />
+              )}
+              <span className="hidden capitalize sm:inline">{themePreference}</span>
+            </button>
+            {mode === "customer" && (
+              <Link
+                href="/notifications"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                aria-label="Notifications"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-blue-600" />
+                )}
+              </Link>
             )}
-          </Link>
+          </div>
         </div>
       </header>
 
-      {/* Mobile Drawer Backdrop */}
-      {mobileOpen && (
+      {/* Drawer Backdrop */}
+      {navOpen && (
         <div
-          onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
+          onClick={() => setNavOpen(false)}
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
         />
       )}
 
       <div className="flex">
-        {/* Sticky Desktop / Slide-over Mobile Sidebar */}
+        {/* Slide-over Side Navigation Drawer (hidden by default on all screen sizes) */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white transition-transform duration-200 dark:border-zinc-800 dark:bg-zinc-900 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-            mobileOpen ? "translate-x-0" : "-translate-x-full"
+          className={`fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white shadow-2xl transition-transform duration-200 dark:border-zinc-800 dark:bg-zinc-900 ${
+            navOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-zinc-800">
-            <Link href={mode === "customer" ? "/home" : "/"} className="flex items-center">
+            <Link href={mode === "customer" ? "/home" : "/"} onClick={() => setNavOpen(false)} className="flex items-center">
               <BrandLogo variant="horizontal" size="md" subtitle={badgeLabel} />
             </Link>
             <button
-              onClick={toggleTheme}
-              className="hidden rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800 lg:inline-flex"
-              title="Toggle Dark Mode"
+              onClick={() => setNavOpen(false)}
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+              aria-label="Close Menu"
             >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <X className="h-4 w-4" />
             </button>
           </div>
 
@@ -217,19 +238,21 @@ export function AppShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
+                  onClick={() => setNavOpen(false)}
+                  className={`flex h-10 items-center justify-between rounded-xl px-3 text-sm font-medium transition-colors ${
                     active
                       ? "bg-slate-900 text-white shadow-sm dark:bg-blue-600 dark:text-white"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                   }`}
                 >
-                  <span className="flex items-center gap-3">
-                    <Icon className="h-4 w-4" />
-                    {item.label}
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="truncate">{item.label}</span>
                   </span>
                   {item.href === "/notifications" && unreadCount > 0 && (
-                    <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                    <span className="ml-2 shrink-0 rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white">
                       {unreadCount}
                     </span>
                   )}
@@ -238,8 +261,24 @@ export function AppShell({
             })}
           </nav>
 
-          {/* Role Switcher & User Card */}
+          {/* Theme Selector + Role Switcher & User Card */}
           <div className="border-t border-slate-100 p-3 dark:border-zinc-800">
+            <div className="mb-2.5 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-zinc-800">
+              {(["system", "light", "dark"] as const).map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => setThemePreference(opt)}
+                  className={`rounded-lg py-1.5 text-[11px] font-semibold capitalize transition-colors ${
+                    themePreference === opt
+                      ? "bg-white text-slate-900 shadow-sm dark:bg-zinc-900 dark:text-white"
+                      : "text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white"
+                  }`}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
             {userRole === "photographer" && mode !== "photographer" && (
               <Link
                 href="/studio/dashboard"
@@ -293,7 +332,7 @@ export function AppShell({
         </aside>
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-8 lg:py-8 lg:pb-10">
+        <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-6 pb-24 sm:px-8 lg:py-8 lg:pb-12">
           {unauthenticated && (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
               <span>
@@ -311,14 +350,14 @@ export function AppShell({
           )}
 
           {(title || actions) && (
-            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
+            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="min-w-0">
                 {title && <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>}
                 {subtitle && (
                   <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">{subtitle}</p>
                 )}
               </div>
-              {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+              {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
             </div>
           )}
           {children}

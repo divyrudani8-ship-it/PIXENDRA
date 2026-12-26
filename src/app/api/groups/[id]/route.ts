@@ -36,6 +36,15 @@ export async function GET(
     return NextResponse.json({ error: "Membership required to view this group" }, { status: 403 });
   }
 
+  if (
+    group.close_friends_only &&
+    group.owner_id !== session.userId &&
+    !membership?.is_close_friend &&
+    session.role !== "admin"
+  ) {
+    return NextResponse.json({ error: "This group is restricted to Close Friends only" }, { status: 403 });
+  }
+
   const members = await dbQuery(
     `SELECT gm.id, gm.user_id, gm.role, gm.access_level, gm.is_close_friend, gm.is_blocked, gm.anonymous_mode, gm.joined_at,
             up.full_name, u.email

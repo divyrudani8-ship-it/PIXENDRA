@@ -2,8 +2,9 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, QrCode, Users } from "lucide-react";
+import { Plus, QrCode, Upload, Users } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { CustomerShareUploadModal } from "@/components/CustomerShareUploadModal";
 
 interface GroupItem {
   id: string;
@@ -25,6 +26,7 @@ export default function CustomerGroupsPage() {
   const [anonymousViewing, setAnonymousViewing] = useState(false);
   const [inviteCode, setInviteCode] = useState("");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [showUploadModal, setShowUploadModal] = useState(false);
 
   const loadGroups = useCallback(async () => {
     const res = await fetch("/api/groups");
@@ -84,6 +86,15 @@ export default function CustomerGroupsPage() {
       mode="customer"
       title="Photo Groups & Circles"
       subtitle="Create personal, public, or private groups, manage access levels, and share via QR codes."
+      actions={
+        <button
+          type="button"
+          onClick={() => setShowUploadModal(true)}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
+        >
+          <Upload className="h-4 w-4" /> Upload &amp; Share Photos
+        </button>
+      }
     >
       <div className="space-y-8">
         {statusMsg && (
@@ -225,6 +236,12 @@ export default function CustomerGroupsPage() {
           </div>
         </div>
       </div>
+
+      <CustomerShareUploadModal
+        open={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+        onSuccess={() => void loadGroups()}
+      />
     </AppShell>
   );
 }

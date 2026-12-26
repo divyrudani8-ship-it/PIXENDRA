@@ -2,8 +2,9 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ScanFace } from "lucide-react";
+import { ScanFace, Upload } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { CustomerShareUploadModal } from "@/components/CustomerShareUploadModal";
 import { PhotoGalleryGrid, type GalleryPhotoItem } from "@/components/PhotoGalleryGrid";
 
 export default function MyPhotosPage() {
@@ -11,6 +12,7 @@ export default function MyPhotosPage() {
   const [scope, setScope] = useState<"matches" | "all_accessible">("matches");
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
+  const [showUploadModal, setShowUploadModal] = useState(false);
 
   const loadPhotos = useCallback(async () => {
     setLoading(true);
@@ -72,12 +74,21 @@ export default function MyPhotosPage() {
       title="My Photo Gallery"
       subtitle="Browse your AI-matched event photographs or switch to all shared & public galleries."
       actions={
-        <Link
-          href="/selfie-search"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-blue-600"
-        >
-          <ScanFace className="h-4 w-4" /> Face Scan
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowUploadModal(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+          >
+            <Upload className="h-4 w-4" /> Upload &amp; Share
+          </button>
+          <Link
+            href="/selfie-search"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-zinc-800"
+          >
+            <ScanFace className="h-4 w-4" /> Face Scan
+          </Link>
+        </div>
       }
     >
       <div className="space-y-4">
@@ -142,6 +153,15 @@ export default function MyPhotosPage() {
           onPurchasePhoto={handlePurchasePhoto}
         />
       </div>
+
+      <CustomerShareUploadModal
+        open={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+        onSuccess={() => {
+          setScope("all_accessible");
+          void loadPhotos();
+        }}
+      />
     </AppShell>
   );
 }

@@ -97,20 +97,20 @@ export default function StudioDashboardPage() {
       title={data.photographer.studio_name || "Photographer Studio"}
       subtitle={`Verification: ${data.photographer.verification_status} • Slug: /portfolio/${data.photographer.studio_slug}`}
       actions={
-        <>
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/studio/events"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900"
           >
-            <Plus className="h-4 w-4" /> New Event
+            <Plus className="h-4 w-4 shrink-0" /> New Event
           </Link>
           <Link
             href="/studio/upload"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-blue-600"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-blue-600"
           >
-            <Upload className="h-4 w-4" /> Bulk Upload
+            <Upload className="h-4 w-4 shrink-0" /> Bulk Upload
           </Link>
-        </>
+        </div>
       }
     >
       <div className="space-y-6">
@@ -118,26 +118,28 @@ export default function StudioDashboardPage() {
           {cards.map((c) => {
             const Icon = c.icon;
             return (
-              <div key={c.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-zinc-400">
-                  <span>{c.label}</span>
-                  <Icon className="h-4 w-4 text-blue-600" />
+              <div key={c.label} className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-500 dark:text-zinc-400">
+                  <span className="truncate">{c.label}</span>
+                  <Icon className="h-4 w-4 shrink-0 text-blue-600" />
                 </div>
-                <p className="mt-2 text-2xl font-bold">{c.value}</p>
+                <p className="mt-3 text-2xl font-bold tabular-nums">{c.value}</p>
               </div>
             );
           })}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-zinc-400">
-              <span>Storage Used</span>
-              <HardDrive className="h-4 w-4 text-emerald-600" />
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-500 dark:text-zinc-400">
+              <span className="truncate">Storage Used</span>
+              <HardDrive className="h-4 w-4 shrink-0 text-emerald-600" />
             </div>
-            <p className="mt-2 text-lg font-bold">
-              {usedMb} MB <span className="text-xs font-normal text-slate-500">/ {limitGb} GB</span>
-            </p>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-zinc-800">
-              <div className="h-full rounded-full bg-emerald-600" style={{ width: `${Math.max(2, pct)}%` }} />
+            <div>
+              <p className="mt-3 text-xl font-bold tabular-nums">
+                {usedMb} MB <span className="text-xs font-normal text-slate-500">/ {limitGb} GB</span>
+              </p>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-zinc-800">
+                <div className="h-full rounded-full bg-emerald-600" style={{ width: `${Math.max(2, pct)}%` }} />
+              </div>
             </div>
           </div>
         </div>
@@ -145,20 +147,20 @@ export default function StudioDashboardPage() {
         {/* Plan Usage Meters */}
         {data.usage && (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-base font-bold">Plan Usage Meters ({data.usage.planName})</h2>
-                <p className="text-xs text-slate-500">Real-time storage, monthly photo upload quota, and event capacity.</p>
+                <p className="mt-0.5 text-xs text-slate-500">Real-time storage, monthly photo upload quota, and event capacity.</p>
               </div>
-              <Link href="/studio/settings" className="text-xs font-semibold text-blue-600 hover:underline">
+              <Link href="/studio/settings" className="shrink-0 text-xs font-semibold text-blue-600 hover:underline">
                 Manage / Upgrade Plan →
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               <div>
-                <div className="flex justify-between text-xs font-semibold">
+                <div className="flex items-baseline justify-between gap-2 text-xs font-semibold">
                   <span>Storage Used</span>
-                  <span>{usedMb} MB / {limitGb} GB ({pct.toFixed(1)}%)</span>
+                  <span className="tabular-nums">{usedMb} MB / {limitGb} GB ({pct.toFixed(1)}%)</span>
                 </div>
                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-zinc-800">
                   <div
@@ -168,9 +170,9 @@ export default function StudioDashboardPage() {
                 </div>
               </div>
               <div>
-                <div className="flex justify-between text-xs font-semibold">
+                <div className="flex items-baseline justify-between gap-2 text-xs font-semibold">
                   <span>Photos Uploaded This Month</span>
-                  <span>{data.usage.monthlyUploadsUsed} / {data.usage.monthlyUploadLimit.toLocaleString()}</span>
+                  <span className="tabular-nums">{data.usage.monthlyUploadsUsed} / {data.usage.monthlyUploadLimit.toLocaleString()}</span>
                 </div>
                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-zinc-800">
                   <div
@@ -180,9 +182,9 @@ export default function StudioDashboardPage() {
                 </div>
               </div>
               <div>
-                <div className="flex justify-between text-xs font-semibold">
+                <div className="flex items-baseline justify-between gap-2 text-xs font-semibold">
                   <span>Events Created</span>
-                  <span>{data.usage.eventsUsed} / {data.usage.maxEvents}</span>
+                  <span className="tabular-nums">{data.usage.eventsUsed} / {data.usage.maxEvents}</span>
                 </div>
                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-zinc-800">
                   <div
@@ -196,10 +198,10 @@ export default function StudioDashboardPage() {
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="mb-4 flex items-center justify-between">
+          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="mb-4 flex items-center justify-between gap-4">
               <h2 className="text-base font-bold">Recent Events</h2>
-              <Link href="/studio/events" className="text-xs font-semibold text-blue-600 hover:underline">
+              <Link href="/studio/events" className="shrink-0 text-xs font-semibold text-blue-600 hover:underline">
                 Manage All
               </Link>
             </div>
@@ -208,30 +210,30 @@ export default function StudioDashboardPage() {
                 <Link
                   key={ev.id}
                   href={`/studio/events/${ev.id}`}
-                  className="flex items-center justify-between rounded-xl border border-slate-100 p-3 hover:bg-slate-50 dark:border-zinc-800 dark:hover:bg-zinc-800/60"
+                  className="flex items-center justify-between gap-4 rounded-xl border border-slate-100 px-4 py-3 hover:bg-slate-50 dark:border-zinc-800 dark:hover:bg-zinc-800/60"
                 >
-                  <div>
-                    <p className="text-sm font-semibold">{ev.title}</p>
-                    <p className="text-xs capitalize text-slate-500">
-                      {ev.event_date?.slice(0, 10)} • {ev.privacy}
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{ev.title}</p>
+                    <p className="mt-0.5 text-xs capitalize text-slate-500">
+                      <span className="tabular-nums">{ev.event_date?.slice(0, 10)}</span> • {ev.privacy}
                     </p>
                   </div>
-                  <div className="text-right text-xs">
+                  <div className="shrink-0 text-right text-xs tabular-nums">
                     <p className="font-semibold">{ev.photo_count} photos</p>
-                    <p className="text-slate-500">{ev.view_count} views</p>
+                    <p className="mt-0.5 text-slate-500">{ev.view_count} views</p>
                   </div>
                 </Link>
               ))}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
             <h2 className="mb-4 text-base font-bold">Recent Activity Stream</h2>
             <div className="space-y-2.5">
               {data.recentActivities.map((act, idx) => (
-                <div key={idx} className="flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs dark:bg-zinc-800/60">
+                <div key={idx} className="flex items-center justify-between gap-4 rounded-xl bg-slate-50 px-4 py-3 text-xs dark:bg-zinc-800/60">
                   <span className="font-semibold capitalize">{act.metric_type.replace("_", " ")}</span>
-                  <span className="text-slate-500">{new Date(act.recorded_at).toLocaleString()}</span>
+                  <span className="shrink-0 text-right tabular-nums text-slate-500">{new Date(act.recorded_at).toLocaleString()}</span>
                 </div>
               ))}
               {data.recentActivities.length === 0 && (
